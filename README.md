@@ -108,7 +108,9 @@ It has a native Streamlit chat UI, sidebar examples, and expandable tool-step tr
 
 1. Push this folder to a GitHub repo (e.g. `lifepilot-ai-agent`).
 2. Go to <https://share.streamlit.io> and connect the repo.
-3. Set **Main file** to `streamlit_app.py`.
+3. Set **Main file path** to `app.py` (the root entrypoint). `streamlit_app.py`
+   also works directly. ⚠️ Do **not** pick `lifepilot/app.py` — that is the Flask
+   server, not the Streamlit UI.
 4. In the app's **Settings → Secrets**, add (only if you want real Gemini calling):
    ```toml
    GOOGLE_API_KEY = "your_gemini_key_here"

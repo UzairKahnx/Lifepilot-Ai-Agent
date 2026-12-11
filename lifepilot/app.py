@@ -5,7 +5,10 @@ from __future__ import annotations
 import os
 from flask import Flask, jsonify, render_template, request
 
-from .agent import LifePilotAgent
+try:  # package context (python -m lifepilot.app)
+    from .agent import LifePilotAgent
+except ImportError:  # top-level context (e.g. Streamlit Cloud running this file)
+    from lifepilot.agent import LifePilotAgent
 
 app = Flask(__name__)
 agent = LifePilotAgent()
