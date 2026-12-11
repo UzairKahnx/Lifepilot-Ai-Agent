@@ -169,11 +169,31 @@ class LifePilotAgent:
             self.history.clear()
             return True, "Gemini connected. The agent is now using your key."
         except Exception as exc:
+            msg = str(exc)
             self.api_key = None
             self._client = None
             self._model = None
-            self._init_error = f"{type(exc).__name__}: {exc}"
-            return False, f"Could not connect with that key: {self._init_error}"
+            self._init_error = f"{type(exc).__name__}: {msg}"
+            if "403" in msg or "PERMISSION_DENIED" in msg or "ACCESS_DENIED" in msg:
+                return False, (
+                    "The key was recognized, but the Generative Language API is "
+                    "blocked for this project. Enable it at "
+                    "https://console.cloud.google.com/apis/library/generativelanguage.googleapis.com "
+                    "(or create a fresh key at https://aistudio.google.com/app/apikey), then try again. "
+                    "The app stays in demo mode meanwhile."
+                )
+            if "400" in msg or "INVALID_ARGUMENT" in msg or "API_KEY_INVALID" in msg:
+                return False, (
+                    "That key is not valid. Check it and try again — get a free key "
+                    "at https://aistudio.google.com/app/apikey. Demo mode is still active."
+                )
+            if "429" in msg or "RESOURCE_EXHAUSTED" in msg or "quota" in msg.lower():
+                return False, (
+                    "The key is valid but its quota/rate limit is exhausted. Try again "
+                    "later or use another key. Demo mode is still active."
+                )
+            # Unknown/transient error: give the short raw message.
+            return False, f"Could not verify that key ({type(exc).__name__}). Demo mode remains active: {msg[:160]}"
 
     @property
     def has_key(self) -> bool:

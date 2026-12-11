@@ -117,6 +117,16 @@ It has a native Streamlit chat UI, sidebar examples, and expandable tool-step tr
    ```
 5. Deploy. Without a secret the app still runs in demo mode.
 
+**Troubleshooting the key**
+
+- `403 PERMISSION_DENIED`: the key is valid, but the *Generative Language API*
+  is disabled for its Google Cloud project. Enable it at
+  <https://console.cloud.google.com/apis/library/generativelanguage.googleapis.com>,
+  or paste a fresh key from <https://aistudio.google.com/app/apikey> (that
+  console auto-enables the API). The app stays in demo mode until it works.
+- `400 API_KEY_INVALID`: the key is malformed — copy it again.
+- `429 RESOURCE_EXHAUSTED`: the key's free quota is used up; try later.
+
 Requirements are in `requirements.txt`. Runtime note/file state lives in
 `lifepilot/workspace/`, which Streamlit Cloud can write (ephemeral per instance).
 
