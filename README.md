@@ -3,6 +3,10 @@
 An AI agent that decides for itself **when to use its tools** to help with everyday
 productivity tasks: planning, math, web lookups, and saving notes.
 
+## 🔴 Live demo
+
+**Try the live app here:** [LifePilot on Streamlit Cloud](https://lifepilot-ai-agent-csiz4noeld9ke4hefuvdf8.streamlit.app/)
+
 ## What the agent does
 
 LifePilot takes a natural-language request, lets the language model decide which
