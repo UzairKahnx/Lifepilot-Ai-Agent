@@ -1,0 +1,23 @@
+# Secrets / keys — never commit
+.env
+.streamlit/secrets.toml
+
+# LMS submission artifacts (keep local only, not in GitHub repo)
+submission/
+
+# Python caches / virtual environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Agent runtime state
+lifepilot/workspace/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

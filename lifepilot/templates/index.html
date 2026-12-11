@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifePilot — Your Personal Productivity Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M6 16.5 13 23.5 26 9" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">LifePilot</span>
+          <span class="brand-tag">Productivity, simplified.</span>
+        </div>
+      </div>
+
+      <button id="newChatBtn" class="new-chat-btn">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        New conversation
+      </button>
+
+      <div class="sidebar-section-label">Try an example</div>
+      <div class="example-list" id="exampleList">
+        {% for example in examples %}
+        <button class="example-btn" data-prompt="{{ example }}">
+          <span class="example-icon">
+            {% if 'calculate' in example.lower() or 'tax' in example.lower() %}
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="2.5" width="16" height="19" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 7h8M8 12h2m4 0h2M8 17h2m4 0h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            {% elif 'search' in example.lower() or 'web' in example.lower() %}
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            {% elif 'save' in example.lower() or 'note' in example.lower() %}
+              <svg viewBox="0 0 24 24" fill="none"><path d="M6 3.5h9l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V3.5Z" stroke="currentColor" stroke-width="1.7"/><path d="M9 12h6M9 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            {% elif 'task' in example.lower() or 'remind' in example.lower() %}
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {% else %}
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5L4.5 11 10 9l2-5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            {% endif %}
+          </span>
+          <span class="example-text">{{ example }}</span>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>{{ 'Gemini live' if mode == 'gemini' else 'Demo mode' }}</span>
+        </div>
+        <span class="model-name">{{ model }}</span>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>LifePilot</h1>
+          <span class="topbar-divider"></span>
+          <span class="topbar-subtitle">Your personal productivity assistant</span>
+        </div>
+        <div class="topbar-right">
+          <span class="engine-badge" id="engineBadge">{{ 'Powered by Gemini' if mode == 'gemini' else 'Powered by LifePilot Simulator' }}</span>
+          <button class="key-btn" id="openKeyModal" title="Add your Gemini API key">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span id="keyBtnLabel">{{ 'Change API key' if mode == 'gemini' else 'Add API key' }}</span>
+          </button>
+          <div class="avatar" title="You">U</div>
+        </div>
+      </header>
+
+      <section class="chat-area" id="chatArea">
+        <div class="messages" id="messages">
+          <!-- Welcome hero -->
+          <div class="welcome" id="welcome">
+            <div class="welcome-glow"></div>
+            <div class="welcome-icon">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M6 16.5 13 23.5 26 9" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h2>Good to see you.</h2>
+            <p>What can I help you get done today?</p>
+            <div class="capability-grid">
+              <div class="capability-card">
+                <span class="cap-icon cap-blue"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="2.5" width="16" height="19" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 7h8M8 12h2m4 0h2M8 17h2m4 0h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <strong>Calculate</strong>
+                <small>Budgets &amp; numbers</small>
+              </div>
+              <div class="capability-card">
+                <span class="cap-icon cap-purple"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <strong>Search</strong>
+                <small>Web &amp; facts</small>
+              </div>
+              <div class="capability-card">
+                <span class="cap-icon cap-green"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <strong>Plan</strong>
+                <small>Tasks &amp; reminders</small>
+              </div>
+              <div class="capability-card">
+                <span class="cap-icon cap-orange"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3.5h9l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V3.5Z" stroke="currentColor" stroke-width="1.7"/><path d="M9 12h6M9 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <strong>Remember</strong>
+                <small>Notes &amp; lists</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Composer -->
+      <div class="composer-wrap">
+        <form id="chatForm" class="composer">
+          <textarea id="messageInput" rows="1" placeholder="Ask LifePilot anything…" autocomplete="off"></textarea>
+          <button type="submit" id="sendBtn" class="send-btn" aria-label="Send message" disabled>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <p class="composer-hint">LifePilot can make mistakes. Double-check important information.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- API key modal -->
+  <div class="modal-overlay" id="keyModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+      <button class="modal-close" id="closeKeyModal" aria-label="Close">&times;</button>
+      <div class="modal-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+      <h2 id="keyModalTitle">Connect your Gemini key</h2>
+      <p>Paste your own Google Gemini API key to switch this agent to live
+        function-calling. Your key stays on the server for this session only —
+        it is never saved to a file or shown again.</p>
+      <label for="apiKeyInput">Gemini API key</label>
+      <div class="key-input-wrap">
+        <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+        <button type="button" id="toggleKeyVisibility" aria-label="Show key">👁</button>
+      </div>
+      <p class="modal-hint">Free key: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">aistudio.google.com/app/apikey</a></p>
+      <div class="modal-status" id="keyModalStatus" hidden></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="clearKeyBtn" hidden>Remove key</button>
+        <button class="btn-primary" id="saveKeyBtn">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
